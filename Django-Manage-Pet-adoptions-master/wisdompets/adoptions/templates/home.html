@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section" style="background-image: url({% static 'images/header.jpg' %}); min-height:70vh; background-size:cover; background-position:center; display:flex; align-items:center;">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="hero-content text-center text-white bg-dark bg-opacity-50 p-5 rounded-3">
+          <h1 class="display-4 fw-bold mb-3" style="color: #FFD700 !important;">Welcome to Paw Palace</h1>
+          <p class="lead mb-4 fs-5" style="color: #FFE4B5 !important;">Your trusted partner in pet adoption, rescue management, and community support. Every pet deserves a loving home.</p>
+          <div class="d-flex gap-3 justify-content-center flex-wrap">
+            {% if user.is_authenticated %}
+            <a href="{% url 'adoptions:report_create' %}" class="btn btn-primary btn-lg">
+              <i class="fas fa-plus-circle me-2"></i>Create Report
+            </a>
+            {% else %}
+            <a href="{% url 'adoptions:register' %}" class="btn btn-outline-light btn-lg">
+              <i class="fas fa-user-plus me-2"></i>Join Community
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- About Section -->
+<div class="container my-5">
+  <div class="row">
+    <div class="col-lg-8 mx-auto text-center">
+      <h2 class="mb-4 text-primary">About Paw Palace</h2>
+      <p class="lead mb-4">Paw Palace is a comprehensive platform dedicated to pet welfare, connecting loving families with pets in need while providing essential rescue and management services to ensure every animal finds their forever home.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Services Section -->
+<div class="bg-light py-5">
+  <div class="container">
+    <h2 class="text-center mb-5 text-primary">Our Services</h2>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body text-center p-4">
+            <i class="fas fa-search fa-3x text-warning mb-3"></i>
+            <h5 class="card-title">Lost & Found Reports</h5>
+            <p class="card-text">Report lost pets or help reunite found pets with their owners through our comprehensive reporting system.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body text-center p-4">
+            <i class="fas fa-heart fa-3x text-danger mb-3"></i>
+            <h5 class="card-title">Pet Adoption</h5>
+            <p class="card-text">Browse available pets for adoption and connect with families ready to provide loving homes.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body text-center p-4">
+            <i class="fas fa-users fa-3x text-info mb-3"></i>
+            <h5 class="card-title">Community Support</h5>
+            <p class="card-text">Join a community of pet lovers providing support, resources, and assistance for pet welfare initiatives.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Why Choose Us Section -->
+<div class="container my-5">
+  <div class="row align-items-center">
+    <div class="col-lg-6">
+      <h2 class="mb-4 text-primary">Why Choose Paw Palace?</h2>
+      <ul class="list-unstyled">
+        <li class="mb-3">
+          <i class="fas fa-check-circle text-success me-2"></i>
+          <strong>Verified Reports:</strong> All pet reports are verified to ensure accuracy and reliability.
+        </li>
+        <li class="mb-3">
+          <i class="fas fa-check-circle text-success me-2"></i>
+          <strong>Rescue Management:</strong> Comprehensive tools for managing rescue operations and animal welfare.
+        </li>
+        <li class="mb-3">
+          <i class="fas fa-check-circle text-success me-2"></i>
+          <strong>Community Driven:</strong> Built by pet lovers for pet lovers, fostering a supportive community.
+        </li>
+        <li class="mb-3">
+          <i class="fas fa-check-circle text-success me-2"></i>
+          <strong>24/7 Support:</strong> Round-the-clock assistance for urgent pet-related matters.
+        </li>
+        <li class="mb-3">
+          <i class="fas fa-check-circle text-success me-2"></i>
+          <strong>Educational Resources:</strong> Access to pet care guides, adoption tips, and welfare information.
+        </li>
+      </ul>
+    </div>
+    <div class="col-lg-6">
+      <div class="card border-0 shadow">
+        <div class="card-body p-4">
+          <h5 class="card-title text-primary mb-3">Pet Adoption Statistics</h5>
+          <div class="row text-center">
+            <div class="col-6 mb-3">
+              <div class="p-3 bg-primary bg-opacity-10 rounded">
+                <h3 class="text-primary mb-1">10M+</h3>
+                <small class="text-muted">Pets Adopted Yearly</small>
+              </div>
+            </div>
+            <div class="col-6 mb-3">
+              <div class="p-3 bg-success bg-opacity-10 rounded">
+                <h3 class="text-success mb-1">85%</h3>
+                <small class="text-muted">Successful Reunions</small>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 bg-warning bg-opacity-10 rounded">
+                <h3 class="text-warning mb-1">50K+</h3>
+                <small class="text-muted">Active Volunteers</small>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 bg-info bg-opacity-10 rounded">
+                <h3 class="text-info mb-1">200+</h3>
+                <small class="text-muted">Partner Shelters</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Call to Action Section -->
+<div class="bg-primary text-white py-5">
+  <div class="container text-center">
+    <h2 class="mb-4">Ready to Make a Difference?</h2>
+    <p class="lead mb-4">Join thousands of pet lovers who are making a real impact in animal welfare. Whether you're looking to adopt, report a lost pet, or volunteer your time, Paw Palace is here to help.</p>
+    <div class="row justify-content-center">
+      <div class="col-md-8">
+        <div class="row g-3">
+          {% if user.is_authenticated %}
+          <div class="col-md-6">
+            <a href="{% url 'adoptions:report_create' %}" class="btn btn-light btn-lg w-100">
+              <i class="fas fa-plus-circle me-2"></i>Report a Pet
+            </a>
+          </div>
+          <div class="col-md-6">
+            <a href="{% url 'adoptions:login' %}" class="btn btn-outline-light btn-lg w-100">
+              <i class="fas fa-sign-in-alt me-2"></i>Login
+            </a>
+          </div>
+          {% else %}
+          <div class="col-md-6">
+            <a href="{% url 'adoptions:login' %}" class="btn btn-outline-light btn-lg w-100">
+              <i class="fas fa-sign-in-alt me-2"></i>Login
+            </a>
+          </div>
+          <div class="col-md-6">
+            <a href="{% url 'adoptions:register' %}" class="btn btn-outline-light btn-lg w-100">
+              <i class="fas fa-user-plus me-2"></i>Register
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer Info -->
+<div class="container my-5">
+  <div class="row">
+    <div class="col-lg-8 mx-auto text-center">
+      <h3 class="text-primary mb-3">Pet Adoption & Rescue Management</h3>
+      <p class="mb-4">At Paw Palace, we understand that pets are family members. Our platform combines technology with compassion to create efficient systems for pet adoption, lost and found services, and comprehensive rescue management. We work tirelessly to ensure that every pet finds the love and care they deserve.</p>
+      <div class="row justify-content-center">
+        <div class="col-md-4">
+          <div class="text-center">
+            <i class="fas fa-shield-alt fa-2x text-primary mb-2"></i>
+            <h6>Secure & Verified</h6>
+            <small class="text-muted">All reports and adoptions are verified for safety</small>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="text-center">
+            <i class="fas fa-clock fa-2x text-primary mb-2"></i>
+            <h6>24/7 Availability</h6>
+            <small class="text-muted">Emergency services available round the clock</small>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="text-center">
+            <i class="fas fa-globe fa-2x text-primary mb-2"></i>
+            <h6>Community Focused</h6>
+            <small class="text-muted">Building stronger communities through pet welfare</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.hero-section {
+  position: relative;
+}
+
+.hero-content {
+  backdrop-filter: blur(5px);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.card {
+  transition: transform 0.2s ease-in-out;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+}
+
+.btn {
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.bg-light {
+  background-color: #f8f9fa !important;
+}
+
+.lead {
+  line-height: 1.6;
+}
+
+.display-4 {
+  font-size: 2.5rem;
+  font-weight: 300;
+  line-height: 1.2;
+}
+
+@media (max-width: 768px) {
+  .display-4 {
+    font-size: 2rem;
+  }
+
+  .hero-section {
+    min-height: 60vh;
+  }
+}
+</style>
+{% endblock %}

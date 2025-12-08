@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Admin Portal</h2>
+<div style="border: 1px solid #ddd; padding: 16px; border-radius: 8px; max-width: 800px; margin: auto;">
+  <p><strong>Admin Username:</strong> {{ user.username }}</p>
+  <p><strong>Email:</strong> {{ user.email }}</p>
+  <p><strong>Total Users:</strong> {{ total_users }}</p>
+</div>
+<div style="margin-top: 20px;">
+  <a href="{% url 'admin:index' %}" class="btn btn-primary">Go to Admin Panel</a>
+</div>
+{% endblock %}
