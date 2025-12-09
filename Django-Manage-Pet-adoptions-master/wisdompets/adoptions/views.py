@@ -1,11 +1,12 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import UserCreationForm
-from django.http import Http404
+from django.http import Http404, HttpResponseRedirect
 from django.contrib import messages
 from django.contrib.auth import login as auth_login, logout as auth_logout, update_session_auth_hash
 from django.contrib.auth.models import User
 from django.conf import settings
+from django.urls import reverse
 
 # Create your views here.
 from .models import Pet, Report, UserProfile
@@ -157,6 +158,11 @@ def admin_report_detail(request, report_id):
 def admin_report_list(request):
     reports = Report.objects.all().order_by('-created_at')
 
+    # Apply status filter
+    status_filter = request.GET.get('status')
+    if status_filter:
+        reports = reports.filter(status=status_filter)
+
     # Handle quick status updates from buttons
     if request.method == 'POST':
         report_id = request.POST.get('report_id')
@@ -169,9 +175,18 @@ def admin_report_list(request):
                 messages.success(request, f'Report #{report_id} status updated to {action.title()}')
             except Report.DoesNotExist:
                 messages.error(request, 'Report not found')
-        return redirect('adoptions:admin_report_list')
+        # Preserve the status filter when redirecting
+        url = reverse('adoptions:admin_report_list')
+        if status_filter:
+            url += f'?status={status_filter}'
+        return HttpResponseRedirect(url)
 
-    return render(request, 'reports/admin_list.html', {'reports': reports})
+    context = {
+        'reports': reports,
+        'current_status_filter': status_filter,
+        'page_title': f"{status_filter.title()} Reports" if status_filter else "All Reports"
+    }
+    return render(request, 'reports/admin_list.html', context)
 
 
 def add_pet(request):
@@ -202,16 +217,71 @@ def admin_dashboard(request):
     User = get_user_model()
     total_users = User.objects.count()
     total_reports = Report.objects.count()
-    total_pets = Pet.objects.count()
+    total_found_pets = Report.objects.filter(report_type='found').count()
+    total_lost_pets = Report.objects.filter(report_type='lost').count()
     pending_reports = Report.objects.filter(status='pending').count()
     accepted_reports = Report.objects.filter(status='accepted').count()
     return render(request, 'admin_dashboard.html', {
         'total_users': total_users,
         'total_reports': total_reports,
-        'total_pets': total_pets,
+        'total_found_pets': total_found_pets,
+        'total_lost_pets': total_lost_pets,
         'pending_reports': pending_reports,
         'accepted_reports': accepted_reports,
     })
+
+
+@user_passes_test(lambda u: u.is_staff)
+def admin_users(request):
+    from django.contrib.auth import get_user_model
+    User = get_user_model()
+    users = User.objects.select_related('userprofile').all().order_by('-date_joined')
+    return render(request, 'admin_users.html', {
+        'users': users,
+        'page_title': 'User Management'
+    })
+
+
+@user_passes_test(lambda u: u.is_staff)
+def admin_found_pets(request):
+    reports = Report.objects.filter(report_type='found').order_by('-created_at')
+
+    # Handle quick status updates from buttons
+    if request.method == 'POST':
+        report_id = request.POST.get('report_id')
+        action = request.POST.get('action')
+        if report_id and action in ['pending', 'accepted', 'rejected', 'reunited']:
+            try:
+                report = Report.objects.get(id=report_id)
+                report.status = action
+                report.save()
+                messages.success(request, f'Report #{report_id} status updated to {action.title()}')
+            except Report.DoesNotExist:
+                messages.error(request, 'Report not found')
+        return redirect('adoptions:admin_found_pets')
+
+    return render(request, 'reports/admin_list.html', {'reports': reports, 'page_title': 'Found Pets'})
+
+
+@user_passes_test(lambda u: u.is_staff)
+def admin_lost_pets(request):
+    reports = Report.objects.filter(report_type='lost').order_by('-created_at')
+
+    # Handle quick status updates from buttons
+    if request.method == 'POST':
+        report_id = request.POST.get('report_id')
+        action = request.POST.get('action')
+        if report_id and action in ['pending', 'accepted', 'rejected', 'reunited']:
+            try:
+                report = Report.objects.get(id=report_id)
+                report.status = action
+                report.save()
+                messages.success(request, f'Report #{report_id} status updated to {action.title()}')
+            except Report.DoesNotExist:
+                messages.error(request, 'Report not found')
+        return redirect('adoptions:admin_lost_pets')
+
+    return render(request, 'reports/admin_list.html', {'reports': reports, 'page_title': 'Lost Pets'})
 
 
 @login_required

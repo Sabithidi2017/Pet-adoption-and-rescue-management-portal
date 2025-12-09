@@ -15,7 +15,10 @@ urlpatterns = [
     path('logout/', views.logout_view, name='logout'),
     path('profile/', views.view_profile, name='view_profile'),
     # Admin URLs
+    path('admin/users/', views.admin_users, name='admin_users'),
     path('admin/reports/', views.admin_report_list, name='admin_report_list'),
     path('admin/reports/<int:report_id>/', views.admin_report_detail, name='admin_report_detail'),
     path('admin/dashboard/', views.admin_dashboard, name='admin_dashboard'),
+    path('admin/found-pets/', views.admin_found_pets, name='admin_found_pets'),
+    path('admin/lost-pets/', views.admin_lost_pets, name='admin_lost_pets'),
 ]

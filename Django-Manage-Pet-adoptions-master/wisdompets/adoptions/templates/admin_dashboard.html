@@ -10,49 +10,66 @@
 
             <!-- Statistics Cards -->
             <div class="row mb-4">
-                <div class="col-md-4 mb-3">
-                    <div class="card bg-gradient-primary text-white h-100 shadow-lg">
-                        <div class="card-body text-center">
-                            <i class="fas fa-users fa-3x mb-3 text-white"></i>
-                            <h3 class="card-title font-weight-bold text-dark">{{ total_users }}</h3>
-                            <p class="card-text text-white-50">Total Users</p>
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'adoptions:admin_users' %}" class="text-decoration-none">
+                        <div class="card bg-gradient-primary text-white h-100 shadow-lg hover-lift">
+                            <div class="card-body text-center">
+                                <i class="fas fa-users fa-3x mb-3 text-white"></i>
+                                <h3 class="card-title font-weight-bold text-dark">{{ total_users }}</h3>
+                                <p class="card-text text-white-50">Total Users</p>
+                            </div>
                         </div>
-                    </div>
+                    </a>
                 </div>
-                <div class="col-md-4 mb-3">
-                    <div class="card bg-gradient-warning text-white h-100 shadow-lg">
-                        <div class="card-body text-center">
-                            <i class="fas fa-file-alt fa-3x mb-3 text-white"></i>
-                            <h3 class="card-title font-weight-bold text-dark">{{ total_reports }}</h3>
-                            <p class="card-text text-white-50">Total Reports</p>
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'adoptions:admin_report_list' %}" class="text-decoration-none">
+                        <div class="card bg-gradient-warning text-white h-100 shadow-lg hover-lift">
+                            <div class="card-body text-center">
+                                <i class="fas fa-file-alt fa-3x mb-3 text-white"></i>
+                                <h3 class="card-title font-weight-bold text-dark">{{ total_reports }}</h3>
+                                <p class="card-text text-white-50">Total Reports</p>
+                            </div>
                         </div>
-                    </div>
+                    </a>
                 </div>
-                <div class="col-md-4 mb-3">
-                    <div class="card bg-gradient-info text-white h-100 shadow-lg">
-                        <div class="card-body text-center">
-                            <i class="fas fa-paw fa-3x mb-3 text-white"></i>
-                            <h3 class="card-title font-weight-bold text-dark">{{ total_pets }}</h3>
-                            <p class="card-text text-white-50">Reported Pets</p>
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'adoptions:admin_found_pets' %}" class="text-decoration-none">
+                        <div class="card bg-gradient-success text-white h-100 shadow-lg hover-lift">
+                            <div class="card-body text-center">
+                                <i class="fas fa-search fa-3x mb-3 text-white"></i>
+                                <h3 class="card-title font-weight-bold text-dark">{{ total_found_pets }}</h3>
+                                <p class="card-text text-white-50">Total Found Pets</p>
+                            </div>
                         </div>
-                    </div>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'adoptions:admin_lost_pets' %}" class="text-decoration-none">
+                        <div class="card bg-gradient-danger text-white h-100 shadow-lg hover-lift">
+                            <div class="card-body text-center">
+                                <i class="fas fa-exclamation-triangle fa-3x mb-3 text-white"></i>
+                                <h3 class="card-title font-weight-bold text-dark">{{ total_lost_pets }}</h3>
+                                <p class="card-text text-white-50">Total Lost Pets</p>
+                            </div>
+                        </div>
+                    </a>
                 </div>
             </div>
 
             <!-- Status Breakdown -->
             <div class="row mb-4">
                 <div class="col-12 mb-3">
-                    <div class="card border-left-danger shadow h-100">
-                        <div class="card-header bg-gradient-danger text-white">
+                    <div class="card border-left-warning shadow h-100">
+                        <div class="card-header bg-gradient-warning text-white">
                             <h5 class="mb-0 font-weight-bold">
                                 <i class="fas fa-clock text-white"></i>
                                 Pending Reports: <span class="text-dark">{{ pending_reports }}</span>
                             </h5>
                         </div>
                         <div class="card-body">
-                            <p class="text-danger font-weight-bold">Reports awaiting review</p>
-                            <a href="{% url 'adoptions:admin_report_list' %}" class="btn btn-danger btn-lg shadow-sm">
-                                <i class="fas fa-tasks"></i> Manage Reports
+                            <p class="text-warning font-weight-bold">Reports awaiting review</p>
+                            <a href="{% url 'adoptions:admin_report_list' %}?status=pending" class="btn btn-warning btn-lg shadow-sm">
+                                <i class="fas fa-tasks"></i> Manage Pending Reports
                             </a>
                         </div>
                     </div>
@@ -118,11 +135,11 @@
 }
 
 .bg-gradient-danger {
-    background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
 }
 
 .bg-gradient-success {
-    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
 }
 
 .bg-gradient-dark {
@@ -159,6 +176,10 @@
 /* Border accents */
 .border-left-danger {
     border-left: 5px solid #e74c3c !important;
+}
+
+.border-left-warning {
+    border-left: 5px solid #f39c12 !important;
 }
 
 .border-left-success {
