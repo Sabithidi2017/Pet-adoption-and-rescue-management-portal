@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="max-width: 500px; margin: 40px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px; background-color: #f9f9f9;">
+  <h2>Create Account</h2>
+  
+  {% if messages %}
+    {% for message in messages %}
+      <div style="padding: 10px; margin-bottom: 15px; background-color: {% if message.tags %}#d4edda{% else %}#e7d3cc{% endif %}; border: 1px solid #c3e6cb; border-radius: 4px; color: #155724;">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if form.non_field_errors %}
+    <div style="padding: 10px; margin-bottom: 15px; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 4px; color: #721c24;">
+      <strong>Errors:</strong>
+      <ul>
+        {% for error in form.non_field_errors %}
+          <li>{{ error }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <form method="post" style="display: block;">
+    {% csrf_token %}
+    <div style="margin-bottom: 15px;">
+      <label for="id_username" style="display: block; font-weight: bold; margin-bottom: 5px;">Username:</label>
+      <input type="text" name="username" id="id_username" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+      {% if form.username.errors %}
+        <p style="color: red; font-size: 12px; margin-top: 5px;">{{ form.username.errors }}</p>
+      {% endif %}
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <label for="id_email" style="display: block; font-weight: bold; margin-bottom: 5px;">Email:</label>
+      <input type="email" name="email" id="id_email" style="width: 100%; padding: 8px; box-sizing: border-box;">
+      {% if form.email.errors %}
+        <p style="color: red; font-size: 12px; margin-top: 5px;">{{ form.email.errors }}</p>
+      {% endif %}
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <label for="id_password" style="display: block; font-weight: bold; margin-bottom: 5px;">Password:</label>
+      <input type="password" name="password" id="id_password" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+      {% if form.password.errors %}
+        <p style="color: red; font-size: 12px; margin-top: 5px;">{{ form.password.errors }}</p>
+      {% endif %}
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <label for="id_password_confirm" style="display: block; font-weight: bold; margin-bottom: 5px;">Confirm Password:</label>
+      <input type="password" name="password_confirm" id="id_password_confirm" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+      {% if form.password_confirm.errors %}
+        <p style="color: red; font-size: 12px; margin-top: 5px;">{{ form.password_confirm.errors }}</p>
+      {% endif %}
+    </div>
+
+    <div style="margin-bottom: 15px; padding: 12px; background-color: #fff3cd; border: 1px solid #ffc107; border-radius: 4px;">
+      <label for="id_admin_pin" style="display: block; font-weight: bold; margin-bottom: 5px;">Admin PIN (optional):</label>
+      <input type="password" name="admin_pin" id="id_admin_pin" style="width: 100%; padding: 8px; box-sizing: border-box;">
+      <small style="display: block; color: #666; margin-top: 5px;">Enter the admin secret PIN if you want to register as an admin. Leave blank for regular user.</small>
+      {% if form.admin_pin.errors %}
+        <p style="color: red; font-size: 12px; margin-top: 5px;">{{ form.admin_pin.errors }}</p>
+      {% endif %}
+    </div>
+
+    <button type="submit" style="width: 100%; padding: 10px; background-color: #007bff; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer;">Register</button>
+  </form>
+
+  <p style="text-align: center; margin-top: 20px;">Already have an account? <a href="{% url 'adoptions:login' %}">Login here</a></p>
+</div>
+{% endblock %}

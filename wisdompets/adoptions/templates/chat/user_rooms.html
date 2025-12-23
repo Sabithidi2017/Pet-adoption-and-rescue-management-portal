@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-primary">
+                    <i class="fas fa-comments me-2"></i>My Chat Rooms
+                </h2>
+                <a href="{% url 'adoptions:all_reports' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-list me-2"></i>Browse Reports
+                </a>
+            </div>
+
+            {% if memberships %}
+                <div class="row g-4">
+                    {% for membership in memberships %}
+                        <div class="col-xl-4 col-lg-6 col-md-6">
+                            <div class="card h-100 shadow-sm">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-comments me-2"></i>{{ membership.chat_room.name }}
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    {% if membership.chat_room.description %}
+                                    <p class="card-text mb-3">{{ membership.chat_room.description }}</p>
+                                    {% endif %}
+
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-6">
+                                            <small class="text-muted d-block">
+                                                <i class="fas fa-user me-1"></i>Created by: {{ membership.chat_room.created_by.username }}
+                                            </small>
+                                        </div>
+                                        <div class="col-6">
+                                            <small class="text-muted d-block">
+                                                <i class="fas fa-calendar me-1"></i>{{ membership.chat_room.created_at|date:"M d, Y" }}
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    {% if membership.chat_room.related_report %}
+                                    <div class="mb-3">
+                                        <span class="badge bg-info">
+                                            <i class="fas fa-file-alt me-1"></i>Related to: {{ membership.chat_room.related_report.pet_name }}
+                                        </span>
+                                    </div>
+                                    {% endif %}
+
+                                    {% if membership.is_admin %}
+                                    <div class="mb-3">
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="fas fa-crown me-1"></i>Room Admin
+                                        </span>
+                                    </div>
+                                    {% endif %}
+
+                                    <!-- Recent Messages Preview -->
+                                    {% with recent_messages=membership.chat_room.messages.all|slice:":5" %}
+                                        {% if recent_messages %}
+                                        <div class="mb-3">
+                                            <h6 class="small text-muted mb-2">Recent Messages:</h6>
+                                            <div class="bg-light rounded p-2" style="max-height: 100px; overflow-y: auto;">
+                                                {% for message in recent_messages %}
+                                                    <div class="small mb-1">
+                                                        <strong>{{ message.sender.username }}:</strong>
+                                                        {{ message.content|truncatewords:8 }}
+                                                        <span class="text-muted">({{ message.sent_at|date:"H:i" }})</span>
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    {% endwith %}
+
+                                    <div class="d-grid">
+                                        <a href="{% url 'adoptions:chat_room' membership.chat_room.id %}" class="btn btn-primary">
+                                            <i class="fas fa-sign-in-alt me-2"></i>Enter Chat Room
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-light text-center">
+                                    <small class="text-muted">
+                                        <i class="fas fa-user-plus me-1"></i>Joined {{ membership.added_at|date:"M d, Y" }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card text-center py-5 shadow-sm">
+                    <div class="card-body">
+                        <i class="fas fa-comments fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Chat Rooms</h4>
+                        <p class="text-muted">You haven't been added to any chat rooms yet.</p>
+                        <p class="text-muted">Browse reports and request to chat if you find relevant information.</p>
+                        <a href="{% url 'adoptions:all_reports' %}" class="btn btn-primary">
+                            <i class="fas fa-search me-2"></i>Browse Reports
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    border-radius: 15px;
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.card-header {
+    border-radius: 15px 15px 0 0 !important;
+}
+
+.btn {
+    border-radius: 8px;
+}
+</style>
+{% endblock %}

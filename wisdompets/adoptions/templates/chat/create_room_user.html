@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow">
+        <div class="card-header bg-success text-white text-center">
+          <h4 class="mb-0">
+            <i class="fas fa-plus-circle me-2"></i>Create New Chat Room
+          </h4>
+        </div>
+        <div class="card-body p-4">
+          {% if messages %}
+            {% for message in messages %}
+              <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i>{{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+
+          <form method="post">
+            {% csrf_token %}
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="{{ form.name.id_for_label }}" class="form-label">
+                  <i class="fas fa-tag me-2"></i>{{ form.name.label }}
+                </label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                  <div class="text-danger small mt-1">{{ form.name.errors }}</div>
+                {% endif %}
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="{{ form.description.id_for_label }}" class="form-label">
+                  <i class="fas fa-info-circle me-2"></i>{{ form.description.label }}
+                </label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                  <div class="text-danger small mt-1">{{ form.description.errors }}</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- User Selection -->
+            <div class="mb-4">
+              <label class="form-label">
+                <i class="fas fa-users me-2"></i>Invite Users to Chat Room
+              </label>
+              <div class="border rounded p-3" style="max-height: 300px; overflow-y: auto;">
+                {% for user in users %}
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="users" value="{{ user.id }}" id="user_{{ user.id }}">
+                    <label class="form-check-label" for="user_{{ user.id }}">
+                      {{ user.username }}
+                      {% if user.is_staff %}
+                        <span class="badge bg-primary ms-1">Admin</span>
+                      {% endif %}
+                    </label>
+                  </div>
+                {% endfor %}
+              </div>
+              <div class="form-text">Select users you want to invite to this chat room. You will be the room admin.</div>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-success btn-lg">
+                <i class="fas fa-plus me-2"></i>Create Chat Room
+              </button>
+              <a href="{% url 'adoptions:user_chat_rooms' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to My Chat Rooms
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.form-control {
+  border-radius: 8px;
+}
+
+.btn {
+  border-radius: 8px;
+}
+
+.card {
+  border: none;
+  border-radius: 15px;
+}
+
+.card-header {
+  border-radius: 15px 15px 0 0 !important;
+}
+
+.form-check {
+  margin-bottom: 0.5rem;
+}
+
+.form-check-label {
+  cursor: pointer;
+}
+</style>
+{% endblock %}

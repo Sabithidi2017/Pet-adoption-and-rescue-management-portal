@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow">
+        <div class="card-header bg-success text-white text-center">
+          <h4 class="mb-0">
+            <i class="fas fa-plus-circle me-2"></i>
+            {% if chat_request %}Create Chat Room for Request{% else %}Create New Chat Room{% endif %}
+          </h4>
+        </div>
+        <div class="card-body p-4">
+          {% if chat_request %}
+          <!-- Chat Request Info -->
+          <div class="alert alert-info mb-4">
+            <h6 class="alert-heading">
+              <i class="fas fa-comment me-2"></i>Chat Request Details
+            </h6>
+            <p class="mb-2"><strong>Requester:</strong> {{ chat_request.requester.username }}</p>
+            <p class="mb-2"><strong>Report:</strong> {{ chat_request.report.pet_name }} ({{ chat_request.report.get_report_type_display }})</p>
+            <p class="mb-0"><strong>Message:</strong> {{ chat_request.message }}</p>
+          </div>
+          {% endif %}
+
+          {% if messages %}
+            {% for message in messages %}
+              <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i>{{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+
+          <form method="post">
+            {% csrf_token %}
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="{{ form.name.id_for_label }}" class="form-label">
+                  <i class="fas fa-tag me-2"></i>{{ form.name.label }}
+                </label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                  <div class="text-danger small mt-1">{{ form.name.errors }}</div>
+                {% endif %}
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="{{ form.description.id_for_label }}" class="form-label">
+                  <i class="fas fa-info-circle me-2"></i>{{ form.description.label }}
+                </label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                  <div class="text-danger small mt-1">{{ form.description.errors }}</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- User Selection -->
+            <div class="mb-4">
+              <label class="form-label">
+                <i class="fas fa-users me-2"></i>Select Users for Chat Room
+              </label>
+              <div class="border rounded p-3" style="max-height: 300px; overflow-y: auto;">
+                {% for user in users %}
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="users" value="{{ user.id }}" id="user_{{ user.id }}"
+                           {% if chat_request and user.id == chat_request.requester.id %}checked{% endif %}>
+                    <label class="form-check-label" for="user_{{ user.id }}">
+                      {{ user.username }}
+                      {% if user.is_staff %}
+                        <span class="badge bg-primary ms-1">Admin</span>
+                      {% endif %}
+                      {% if chat_request and user.id == chat_request.requester.id %}
+                        <small class="text-muted">(Requester)</small>
+                      {% endif %}
+                      {% if chat_request and user.id == chat_request.report.reporter.id %}
+                        <small class="text-muted">(Report Owner)</small>
+                      {% endif %}
+                    </label>
+                  </div>
+                {% endfor %}
+              </div>
+              <div class="form-text">Select at least one user to add to the chat room.</div>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-success btn-lg">
+                <i class="fas fa-plus me-2"></i>Create Chat Room
+              </button>
+              <a href="{% url 'adoptions:admin_chat_requests' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Chat Requests
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.form-control {
+  border-radius: 8px;
+}
+
+.btn {
+  border-radius: 8px;
+}
+
+.card {
+  border: none;
+  border-radius: 15px;
+}
+
+.card-header {
+  border-radius: 15px 15px 0 0 !important;
+}
+
+.form-check {
+  margin-bottom: 0.5rem;
+}
+
+.form-check-label {
+  cursor: pointer;
+}
+</style>
+
+<script>
+// Auto-check the report owner if there's a chat request
+document.addEventListener('DOMContentLoaded', function() {
+  {% if chat_request %}
+    // Check the report owner
+    const reportOwnerCheckbox = document.getElementById('user_{{ chat_request.report.reporter.id }}');
+    if (reportOwnerCheckbox) {
+      reportOwnerCheckbox.checked = true;
+    }
+  {% endif %}
+});
+</script>
+{% endblock %}

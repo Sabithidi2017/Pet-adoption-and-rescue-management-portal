@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-primary">
+                    <i class="fas fa-comments me-2"></i>{{ chat_room.name }}
+                </h2>
+                <div>
+                    {% if is_admin and chat_room.is_active %}
+                    <a href="{% url 'adoptions:add_users_to_chat_room' chat_room.id %}" class="btn btn-success me-2">
+                        <i class="fas fa-user-plus me-2"></i>Add Users
+                    </a>
+                    <a href="{% url 'adoptions:close_chat_room' chat_room.id %}" class="btn btn-warning me-2">
+                        <i class="fas fa-lock me-2"></i>Close Room
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'adoptions:user_chat_rooms' %}" class="btn btn-outline-primary me-2">
+                        <i class="fas fa-arrow-left me-2"></i>My Chat Rooms
+                    </a>
+                    {% if is_admin %}
+                    <span class="badge bg-primary">Room Admin</span>
+                    {% endif %}
+                    {% if not chat_room.is_active %}
+                    <span class="badge bg-danger">Room Closed</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if chat_room.description %}
+            <div class="alert alert-info mb-4">
+                <i class="fas fa-info-circle me-2"></i>{{ chat_room.description }}
+            </div>
+            {% endif %}
+
+            <div class="row">
+                <!-- Chat Messages -->
+                <div class="col-lg-8">
+                    <div class="card shadow-lg">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-comments me-2"></i>Chat Messages
+                            </h5>
+                        </div>
+                        <div class="card-body" id="chat-messages" style="height: 500px; overflow-y: auto; background-color: #f8f9fa;">
+                            {% for message in messages %}
+                                <div class="message mb-3 {% if message.sender == user %}text-end{% endif %}">
+                                    {% if message.is_system_message %}
+                                        <div class="alert alert-info py-2 mb-0">
+                                            <i class="fas fa-info-circle me-1"></i>{{ message.content }}
+                                        </div>
+                                    {% else %}
+                                        <div class="d-inline-block p-3 rounded {% if message.sender == user %}bg-primary text-white{% else %}bg-light border{% endif %}" style="max-width: 70%;">
+                                            <div class="fw-bold small mb-1">
+                                                {{ message.sender.username }}
+                                                {% if message.sender.is_staff %}
+                                                    <span class="badge bg-secondary ms-1">Admin</span>
+                                                {% endif %}
+                                            </div>
+                                            <div>{{ message.content }}</div>
+                                            <div class="small text-muted mt-1">
+                                                {{ message.sent_at|date:"M d, H:i" }}
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="card-footer bg-light">
+                            {% if is_closed %}
+                                <div class="text-center text-muted py-2">
+                                    <i class="fas fa-lock me-2"></i>This room has been closed by admin. No new messages can be sent.
+                                </div>
+                            {% else %}
+                                <form method="post" id="message-form">
+                                    {% csrf_token %}
+                                    <div class="input-group">
+                                        {{ form.content }}
+                                        <button class="btn btn-primary" type="submit">
+                                            <i class="fas fa-paper-plane"></i>
+                                        </button>
+                                    </div>
+                                    {% if form.content.errors %}
+                                        <div class="text-danger small mt-1">{{ form.content.errors }}</div>
+                                    {% endif %}
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Room Members -->
+                <div class="col-lg-4">
+                    <div class="card shadow">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-users me-2"></i>Room Members ({{ members|length }})
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                {% for membership in members %}
+                                    <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                        <div>
+                                            <strong>{{ membership.user.username }}</strong>
+                                            {% if membership.user.is_staff %}
+                                                <span class="badge bg-primary ms-1">Admin</span>
+                                            {% endif %}
+                                            {% if membership.is_admin %}
+                                                <span class="badge bg-warning text-dark ms-1">Room Admin</span>
+                                            {% endif %}
+                                        </div>
+                                        <small class="text-muted">
+                                            Added {{ membership.added_at|date:"M d" }}
+                                        </small>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Room Info -->
+                    <div class="card shadow mt-3">
+                        <div class="card-header bg-info text-white">
+                            <h6 class="mb-0">
+                                <i class="fas fa-info-circle me-2"></i>Room Information
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-2"><strong>Created by:</strong> {{ chat_room.created_by.username }}</p>
+                            <p class="mb-2"><strong>Created:</strong> {{ chat_room.created_at|date:"M d, Y H:i" }}</p>
+                            {% if chat_room.related_report %}
+                            <p class="mb-0">
+                                <strong>Related Report:</strong>
+                                <a href="{% url 'adoptions:all_reports' %}?species={{ chat_room.related_report.species }}" class="text-decoration-none">
+                                    {{ chat_room.related_report.pet_name }}
+                                </a>
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    border-radius: 15px;
+}
+
+.card-header {
+    border-radius: 15px 15px 0 0 !important;
+}
+
+.message {
+    clear: both;
+}
+
+.input-group .form-control {
+    border-radius: 20px 0 0 20px;
+}
+
+.input-group .btn {
+    border-radius: 0 20px 20px 0;
+}
+
+.list-group-item {
+    border: none;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.list-group-item:last-child {
+    border-bottom: none;
+}
+</style>
+
+<script>
+// Auto scroll to bottom of chat messages
+document.addEventListener('DOMContentLoaded', function() {
+    const chatMessages = document.getElementById('chat-messages');
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    // Focus on message input
+    const messageInput = document.querySelector('textarea[name="content"]');
+    if (messageInput) {
+        messageInput.focus();
+    }
+});
+
+// Auto-submit form on Enter (but allow Shift+Enter for new lines)
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        const form = document.getElementById('message-form');
+        form.submit();
+    }
+});
+</script>
+{% endblock %}

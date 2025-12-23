@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-primary">
+                    <i class="fas fa-clipboard-list me-2"></i>
+                    Admin: Report Management
+                </h2>
+                <a href="{% url 'adoptions:admin_dashboard' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                </a>
+            </div>
+
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>{{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% if reports %}
+                <div class="row">
+                    <div class="col-12 mb-3">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-list me-2"></i>
+                                    All Reports ({{ reports|length }})
+                                </h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    {% for r in reports %}
+                        <div class="col-xl-4 col-lg-6 col-md-6">
+                            <div class="card h-100 shadow-sm">
+                                    <!-- Pet Image -->
+                                <div class="position-relative">
+                                    {% if r.pet_image %}
+                                        <img src="{{ r.pet_image.url }}" alt="{{ r.pet_name }}" class="card-img-top" style="height: 250px; object-fit: cover; cursor: pointer;" onclick="window.location.href='{% url 'adoptions:admin_report_detail' r.id %}'">
+                                    {% else %}
+                                        <div class="card-img-top d-flex align-items-center justify-content-center bg-light" style="height: 250px; cursor: pointer;" onclick="window.location.href='{% url 'adoptions:admin_report_detail' r.id %}'">
+                                            <div class="text-center text-muted">
+                                                <i class="fas fa-image fa-4x mb-2"></i>
+                                                <p class="mb-0">No Image</p>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+
+                                    <!-- Status Badge -->
+                                    <div class="position-absolute top-0 end-0 m-2">
+                                        {% if r.status == 'pending' %}
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                        {% elif r.status == 'accepted' %}
+                                            <span class="badge bg-success">Accepted</span>
+                                        {% elif r.status == 'rejected' %}
+                                            <span class="badge bg-danger">Rejected</span>
+                                        {% elif r.status == 'reunited' %}
+                                            <span class="badge bg-info">Reunited</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ r.status|title }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="card-body">
+                                    <!-- Report ID and Type -->
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="card-title mb-0">
+                                            <strong>#{{ r.id }}</strong>
+                                        </h6>
+                                        <span class="badge bg-secondary">{{ r.get_report_type_display }}</span>
+                                    </div>
+
+                                    <!-- Pet Details -->
+                                    <h5 class="card-title text-primary mb-1">
+                                        <i class="fas fa-paw me-2"></i>{{ r.pet_name }}
+                                    </h5>
+
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-6">
+                                            <small class="text-muted d-block">
+                                                <i class="fas fa-cat me-1"></i>{{ r.get_species_display }}
+                                            </small>
+                                        </div>
+                                        <div class="col-6">
+                                            <small class="text-muted d-block">
+                                                <i class="fas fa-palette me-1"></i>{{ r.color }}
+                                            </small>
+                                        </div>
+                                        {% if r.breed %}
+                                        <div class="col-12">
+                                            <small class="text-muted d-block">
+                                                <i class="fas fa-dna me-1"></i>{{ r.breed }}
+                                            </small>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Location -->
+                                    <p class="card-text mb-2">
+                                        <i class="fas fa-map-marker-alt me-2 text-danger"></i>
+                                        <small>{{ r.location|truncatewords:3 }}</small>
+                                    </p>
+
+                                    <!-- Reporter -->
+                                    <p class="card-text mb-2">
+                                        <i class="fas fa-user me-2 text-primary"></i>
+                                        <small>Reported by: {{ r.reporter.username }}</small>
+                                    </p>
+
+                                    <!-- Contact -->
+                                    {% if r.contact_info %}
+                                    <p class="card-text mb-2">
+                                        <i class="fas fa-phone me-2 text-success"></i>
+                                        <small>{{ r.contact_info|truncatewords:2 }}</small>
+                                    </p>
+                                    {% endif %}
+
+                                    <!-- Date -->
+                                    <p class="card-text mb-3">
+                                        <i class="fas fa-calendar me-2 text-muted"></i>
+                                        <small>{{ r.created_at|date:"M d, Y" }}</small>
+                                    </p>
+
+                                    <!-- Details -->
+                                    {% if r.details %}
+                                    <p class="card-text mb-3">
+                                        <small class="text-muted">{{ r.details|truncatewords:15 }}</small>
+                                    </p>
+                                    {% endif %}
+                                </div>
+
+                                <div class="card-footer bg-light">
+                                    <!-- Quick Status Buttons -->
+                                    <div class="row g-1">
+                                        <div class="col-6">
+                                            <form method="post" class="d-inline w-100">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="report_id" value="{{ r.id }}">
+                                                <input type="hidden" name="action" value="accepted">
+                                                <button type="submit" class="btn btn-success btn-sm w-100" {% if r.status == 'accepted' %}disabled{% endif %}>
+                                                    <i class="fas fa-check me-1"></i>Accept
+                                                </button>
+                                            </form>
+                                        </div>
+                                        <div class="col-6">
+                                            <form method="post" class="d-inline w-100">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="report_id" value="{{ r.id }}">
+                                                <input type="hidden" name="action" value="rejected">
+                                                <button type="submit" class="btn btn-danger btn-sm w-100" {% if r.status == 'rejected' %}disabled{% endif %}>
+                                                    <i class="fas fa-times me-1"></i>Reject
+                                                </button>
+                                            </form>
+                                        </div>
+                                        <div class="col-6 mt-1">
+                                            <form method="post" class="d-inline w-100">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="report_id" value="{{ r.id }}">
+                                                <input type="hidden" name="action" value="pending">
+                                                <button type="submit" class="btn btn-warning btn-sm w-100" {% if r.status == 'pending' %}disabled{% endif %}>
+                                                    <i class="fas fa-clock me-1"></i>Pending
+                                                </button>
+                                            </form>
+                                        </div>
+                                        <div class="col-6 mt-1">
+                                            <form method="post" class="d-inline w-100">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="report_id" value="{{ r.id }}">
+                                                <input type="hidden" name="action" value="reunited">
+                                                <button type="submit" class="btn btn-info btn-sm w-100" {% if r.status == 'reunited' %}disabled{% endif %}>
+                                                    <i class="fas fa-heart me-1"></i>Reunited
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card text-center py-5 shadow-sm">
+                    <div class="card-body">
+                        <i class="fas fa-clipboard-list fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Reports to Manage</h4>
+                        <p class="text-muted">There are currently no reports in the system.</p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    border-radius: 15px;
+    transition: transform 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card-img-top {
+    border-radius: 15px 15px 0 0 !important;
+}
+
+.badge {
+    font-size: 0.75em;
+}
+
+.btn-sm {
+    padding: 0.375rem 0.75rem;
+}
+
+.card-footer {
+    border-radius: 0 0 15px 15px !important;
+}
+
+.position-relative .badge {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+</style>
+{% endblock %}

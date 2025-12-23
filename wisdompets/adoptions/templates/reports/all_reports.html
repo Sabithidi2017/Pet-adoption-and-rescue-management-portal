@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">
+                <i class="fas fa-list-alt text-primary me-2"></i>{{ page_title|default:"All Reports" }}
+            </h2>
+
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-filter me-2"></i>Filter Reports
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="status" class="form-label">Status</label>
+                            <select name="status" id="status" class="form-select">
+                                <option value="">All Statuses</option>
+                                {% for value, label in status_choices %}
+                                    <option value="{{ value }}" {% if current_filters.status == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="species" class="form-label">Species</label>
+                            <select name="species" id="species" class="form-select">
+                                <option value="">All Species</option>
+                                {% for value, label in species_choices %}
+                                    <option value="{{ value }}" {% if current_filters.species == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="report_type" class="form-label">Report Type</label>
+                            <select name="report_type" id="report_type" class="form-select">
+                                <option value="">All Types</option>
+                                {% for value, label in report_type_choices %}
+                                    <option value="{{ value }}" {% if current_filters.report_type == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary me-2">
+                                <i class="fas fa-search me-1"></i>Filter
+                            </button>
+                            <a href="{% url 'adoptions:all_reports' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-1"></i>Clear
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Reports List -->
+            {% if reports %}
+                <div class="row g-4">
+                    {% for rep in reports %}
+                        <div class="col-xl-4 col-lg-6 col-md-6">
+                            <div class="card h-100 shadow-sm">
+                                <!-- Pet Image -->
+                                <div class="position-relative">
+                                    {% if rep.pet_image %}
+                                        <img src="{{ rep.pet_image.url }}" alt="{{ rep.pet_name }}" class="card-img-top" style="height: 200px; object-fit: cover; border-radius: 15px 15px 0 0;">
+                                    {% else %}
+                                        <div class="card-img-top d-flex align-items-center justify-content-center bg-light" style="height: 200px; border-radius: 15px 15px 0 0;">
+                                            <div class="text-center text-muted">
+                                                <i class="fas fa-image fa-3x mb-2"></i>
+                                                <p class="mb-0">No Image</p>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+
+                                    <!-- Status Badge -->
+                                    <div class="position-absolute top-0 end-0 m-2">
+                                        {% if rep.status == 'pending' %}
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                        {% elif rep.status == 'accepted' %}
+                                            <span class="badge bg-success">Accepted</span>
+                                        {% elif rep.status == 'rejected' %}
+                                            <span class="badge bg-danger">Rejected</span>
+                                        {% elif rep.status == 'reunited' %}
+                                            <span class="badge bg-info">Reunited</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ rep.status|title }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="card-body">
+                                    <h5 class="card-title text-primary mb-2">
+                                        <i class="fas fa-paw me-2"></i>{{ rep.pet_name }}
+                                    </h5>
+
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-6">
+                                            <small class="text-muted d-block">
+                                                <i class="fas fa-cat me-1"></i>{{ rep.get_species_display }}
+                                            </small>
+                                        </div>
+                                        <div class="col-6">
+                                            <small class="text-muted d-block">
+                                                <i class="fas fa-palette me-1"></i>{{ rep.color }}
+                                            </small>
+                                        </div>
+                                        {% if rep.breed %}
+                                        <div class="col-12">
+                                            <small class="text-muted d-block">
+                                                <i class="fas fa-dna me-1"></i>{{ rep.breed }}
+                                            </small>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+
+                                    {% if rep.location %}
+                                    <p class="card-text mb-2">
+                                        <i class="fas fa-map-marker-alt me-2 text-danger"></i>
+                                        <small>{{ rep.location }}</small>
+                                    </p>
+                                    {% endif %}
+
+                                    <p class="card-text mb-2">
+                                        <i class="fas fa-tag me-2 text-primary"></i>
+                                        <small>{{ rep.get_report_type_display }}</small>
+                                    </p>
+
+                                    {% if rep.reporter %}
+                                    <p class="card-text mb-2">
+                                        <i class="fas fa-user me-2 text-info"></i>
+                                        <small>Reported by: {{ rep.reporter.username }}</small>
+                                    </p>
+                                    {% endif %}
+
+                                    {% if rep.details %}
+                                    <p class="card-text mb-0">
+                                        <small class="text-muted">{{ rep.details|truncatewords:15 }}</small>
+                                    </p>
+                                    {% endif %}
+                                </div>
+
+                                <div class="card-footer bg-light">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            <i class="fas fa-calendar me-1"></i>{{ rep.created_at|date:"M d, Y" }}
+                                        </small>
+                                        <a href="{% url 'adoptions:request_chat' rep.id %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-comments me-1"></i>Request Chat
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card text-center py-5 shadow-sm">
+                    <div class="card-body">
+                        <i class="fas fa-clipboard-list fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Reports Found</h4>
+                        <p class="text-muted">No reports have been submitted yet, or none match your filters.</p>
+                        <a href="{% url 'adoptions:report_create' %}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Create Your First Report
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

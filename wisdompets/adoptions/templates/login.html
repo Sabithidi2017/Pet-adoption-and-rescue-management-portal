@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card shadow-lg border-0" style="border-radius: 15px; overflow: hidden;">
+        <div class="card-header bg-primary text-white text-center py-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;">
+          <i class="fas fa-paw fa-2x mb-2" style="color: #ffd700;"></i>
+          <h4 class="mb-0 fw-bold">Welcome to Paw Palace</h4>
+          <p class="mb-0 opacity-75">Please sign in to continue</p>
+        </div>
+        <div class="card-body p-4">
+          {% if messages %}
+            {% for message in messages %}
+              <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i>{{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger alert-dismissible fade show">
+              <i class="fas fa-exclamation-triangle me-2"></i>
+              <strong>Login failed:</strong>
+              <ul class="mb-0 mt-2">
+                {% for error in form.non_field_errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endif %}
+
+          <form method="post" class="user">
+            {% csrf_token %}
+            <div class="form-group mb-3">
+              <label for="id_username" class="form-label fw-bold">
+                <i class="fas fa-user me-2 text-primary"></i>Username
+              </label>
+              <input type="text" name="username" id="id_username" class="form-control form-control-user" placeholder="Enter your username..." required style="border-radius: 10px; border: 2px solid #e9ecef; padding: 0.75rem 1rem;">
+              {% if form.username.errors %}
+                <div class="text-danger small mt-1">
+                  <i class="fas fa-exclamation-circle me-1"></i>{{ form.username.errors.0 }}
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="form-group mb-4">
+              <label for="id_password" class="form-label fw-bold">
+                <i class="fas fa-lock me-2 text-primary"></i>Password
+              </label>
+              <input type="password" name="password" id="id_password" class="form-control form-control-user" placeholder="Enter your password..." required style="border-radius: 10px; border: 2px solid #e9ecef; padding: 0.75rem 1rem;">
+              {% if form.password.errors %}
+                <div class="text-danger small mt-1">
+                  <i class="fas fa-exclamation-circle me-1"></i>{{ form.password.errors.0 }}
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary btn-user btn-block" style="border-radius: 10px; padding: 0.75rem 1rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; transition: all 0.3s ease;">
+                <i class="fas fa-sign-in-alt me-2"></i>Login
+              </button>
+            </div>
+          </form>
+
+          <hr class="my-4">
+
+          <div class="text-center">
+            <p class="mb-2 text-muted">Don't have an account?</p>
+            <a href="{% url 'adoptions:register' %}" class="btn btn-outline-primary btn-sm" style="border-radius: 20px; padding: 0.5rem 1rem;">
+              <i class="fas fa-user-plus me-2"></i>Create Account
+            </a>
+          </div>
+        </div>
+        <div class="card-footer bg-light text-center py-3">
+          <div class="alert alert-info border-0 bg-transparent mb-0 py-2">
+            <i class="fas fa-info-circle me-2 text-info"></i>
+            <small><strong>Admin Access:</strong> Staff members use their credentials to access admin features.</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.card {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1) !important;
+  transition: transform 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  border: none !important;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.form-control:focus {
+  border-color: #667eea !important;
+  box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25) !important;
+}
+</style>
+{% endblock %}

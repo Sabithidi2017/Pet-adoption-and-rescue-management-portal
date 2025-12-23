@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-primary">
+                    <i class="fas fa-comments me-2"></i>All Chat Rooms
+                </h2>
+                <div>
+                    <a href="{% url 'adoptions:create_chat_room' %}" class="btn btn-success me-2">
+                        <i class="fas fa-plus me-2"></i>Create Room
+                    </a>
+                    <a href="{% url 'adoptions:admin_dashboard' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                    </a>
+                </div>
+            </div>
+
+            {% if chat_rooms %}
+                <div class="row g-4">
+                    {% for room in chat_rooms %}
+                        <div class="col-xl-4 col-lg-6 col-md-6">
+                            <div class="card h-100 shadow-sm">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-comments me-2"></i>{{ room.name }}
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    {% if room.description %}
+                                    <p class="card-text mb-3">{{ room.description }}</p>
+                                    {% endif %}
+
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-6">
+                                            <small class="text-muted d-block">
+                                                <i class="fas fa-user me-1"></i>Created by: {{ room.created_by.username }}
+                                            </small>
+                                        </div>
+                                        <div class="col-6">
+                                            <small class="text-muted d-block">
+                                                <i class="fas fa-calendar me-1"></i>{{ room.created_at|date:"M d, Y" }}
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    {% if room.related_report %}
+                                    <div class="mb-3">
+                                        <span class="badge bg-info">
+                                            <i class="fas fa-file-alt me-1"></i>Related to: {{ room.related_report.pet_name }}
+                                        </span>
+                                    </div>
+                                    {% endif %}
+
+                                    <!-- Room Stats -->
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-6">
+                                            <div class="text-center">
+                                                <div class="h5 text-primary mb-0">{{ room.members.count }}</div>
+                                                <small class="text-muted">Members</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="text-center">
+                                                <div class="h5 text-success mb-0">{{ room.messages.count }}</div>
+                                                <small class="text-muted">Messages</small>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Recent Messages Preview -->
+                                    {% with recent_messages=room.messages.all|slice:":3" %}
+                                        {% if recent_messages %}
+                                        <div class="mb-3">
+                                            <h6 class="small text-muted mb-2">Recent Messages:</h6>
+                                            <div class="bg-light rounded p-2" style="max-height: 80px; overflow-y: auto;">
+                                                {% for message in recent_messages %}
+                                                    <div class="small mb-1">
+                                                        <strong>{{ message.sender.username }}:</strong>
+                                                        {{ message.content|truncatewords:6 }}
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    {% endwith %}
+
+                                    <div class="d-grid">
+                                        <a href="{% url 'adoptions:chat_room' room.id %}" class="btn btn-primary">
+                                            <i class="fas fa-sign-in-alt me-2"></i>Enter Room
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card text-center py-5 shadow-sm">
+                    <div class="card-body">
+                        <i class="fas fa-comments fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Chat Rooms</h4>
+                        <p class="text-muted">No chat rooms have been created yet.</p>
+                        <a href="{% url 'adoptions:create_chat_room' %}" class="btn btn-success">
+                            <i class="fas fa-plus me-2"></i>Create First Room
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    border-radius: 15px;
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.card-header {
+    border-radius: 15px 15px 0 0 !important;
+}
+
+.btn {
+    border-radius: 8px;
+}
+</style>
+{% endblock %}

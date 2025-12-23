@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="card shadow">
+        <div class="card-header bg-warning text-dark text-center">
+          <h4 class="mb-0">
+            <i class="fas fa-lock me-2"></i>Close Chat Room
+          </h4>
+        </div>
+        <div class="card-body p-4">
+          <!-- Chat Room Info -->
+          <div class="alert alert-warning mb-4">
+            <h6 class="alert-heading">
+              <i class="fas fa-exclamation-triangle me-2"></i>Confirm Room Closure
+            </h6>
+            <p class="mb-2"><strong>Room:</strong> {{ chat_room.name }}</p>
+            <p class="mb-2"><strong>Members:</strong> {{ chat_room.members.count }}</p>
+            <p class="mb-2"><strong>Messages:</strong> {{ chat_room.messages.count }}</p>
+            <hr>
+            <p class="mb-0"><strong>Warning:</strong> Once closed, this room cannot be reopened and no new messages can be sent.</p>
+          </div>
+
+          {% if messages %}
+            {% for message in messages %}
+              <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i>{{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+
+          <div class="text-center">
+            <p class="text-muted mb-4">Are you sure you want to close this chat room? This action cannot be undone.</p>
+
+            <form method="post" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger btn-lg me-3">
+                <i class="fas fa-lock me-2"></i>Yes, Close Room
+              </button>
+            </form>
+
+            <a href="{% url 'adoptions:chat_room' chat_room.id %}" class="btn btn-outline-secondary btn-lg">
+              <i class="fas fa-arrow-left me-2"></i>Cancel
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.form-control {
+  border-radius: 8px;
+}
+
+.btn {
+  border-radius: 8px;
+}
+
+.card {
+  border: none;
+  border-radius: 15px;
+}
+
+.card-header {
+  border-radius: 15px 15px 0 0 !important;
+}
+</style>
+{% endblock %}
